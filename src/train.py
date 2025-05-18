@@ -1,23 +1,44 @@
 import tensorflow as tf
+import matplotlib.pyplot as plt
 from model import build_model
-from utils import load_data
 
+print("TensorFlow version:", tf.__version__)
+print("GPUs available:", tf.config.list_physical_devices('GPU'))
 
 # Parameters
-IMG_SIZE = (128, 128, 3)  # Image size (height, width, channels)
+IMG_SIZE = (32, 32, 3)  # Image size (height, width, channels)
 BATCH_SIZE = 32  # Batch size for training
-EPOCHS = 10 # Number of epochs for training
+EPOCHS =  5 # Number of epochs for training
+NUM_CLASSES = 10 # Number of classes in the dataset
 
-# Load dataset
-data_dir = "../data/images" # Path to the dataset directory
-train_dataset, val_dataset = load_data(data_dir, IMG_SIZE, BATCH_SIZE) # Load and preprocess the dataset using the load_data function from utils.py
+# Load CIFAR-10 dataset
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+
+# Normalize pixel values to [0, 1]
+x_train = x_train / 255.0
+x_test = x_test / 255.0
 
 # Build model
-model = build_model() # (Pitää lisätä parametrit) Call the build_model function from model.py
+model = build_model(input_shape=IMG_SIZE, num_classes=NUM_CLASSES) # Build the model
 model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=['accuracy'])
 
 # Train model
-model.fit(train_dataset, validation_data=val_dataset, epochs=EPOCHS) # Train the model using the training dataset and validate using the validation dataset
+r = model.fit(
+    x_train, y_train,
+    batch_size=BATCH_SIZE,
+    epochs=EPOCHS,
+    validation_data=(x_test, y_test)
+)
+
+# Plot accuracy per iteration
+plt.plot(r.history['accuracy'], label='Training Accuracy')
+plt.plot(r.history['val_accuracy'], label='Validation Accuracy')
+plt.title('Model Accuracy per Epoch')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.grid(True)
+plt.show()
 
 # Save model
-model.save("../saved_model/jotain") # (Nimen voi keksiä) Save the trained model to a specified directory
+model.save("saved_model/model.h5") # Save the trained model to a specified directory
