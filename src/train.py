@@ -1,5 +1,12 @@
+
 import tensorflow as tf
+import numpy as np
 import matplotlib.pyplot as plt
+from tensorflow.keras.layers import Input, Conv2D, Dense, Flatten, Dropout
+from tensorflow.keras.layers import GlobalMaxPooling2D, MaxPooling2D
+from tensorflow.keras.layers import BatchNormalization
+from tensorflow.keras.models import Model
+from tensorflow.keras import layers
 from model import build_model
 
 print("TensorFlow version:", tf.__version__)
@@ -8,7 +15,7 @@ print("GPUs available:", tf.config.list_physical_devices('GPU'))
 # Parameters
 IMG_SIZE = (32, 32, 3)  # Image size (height, width, channels)
 BATCH_SIZE = 32  # Batch size for training
-EPOCHS =  5 # Number of epochs for training
+EPOCHS =  30 # Number of epochs for training
 NUM_CLASSES = 10 # Number of classes in the dataset
 
 # Load CIFAR-10 dataset
@@ -29,6 +36,9 @@ r = model.fit(
     epochs=EPOCHS,
     validation_data=(x_test, y_test)
 )
+
+test_loss, test_acc = model.evaluate(x_test, y_test, verbose=2)
+print("\n✅ Test accuracy:", test_acc)
 
 # Plot accuracy per iteration
 plt.plot(r.history['accuracy'], label='Training Accuracy')
