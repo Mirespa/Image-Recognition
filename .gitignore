@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
-saved_model/
+saved_model/*
+!saved_model/.gitkeep
 data/
-examples/
+examples/*
+!examples/.gitkeep
